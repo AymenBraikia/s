@@ -131,6 +131,22 @@
         let session = null;
 
         let settings = {
+            ext_put: {
+                enabled: false,
+                k: "Numpad1",
+                cd: 20,
+                last: 0,
+                type: "press",
+                draw: true,
+            },
+            ext_take: {
+                enabled: false,
+                k: "Numpad2",
+                cd: 200,
+                last: 0,
+                type: "press",
+                draw: true,
+            },
             gauges: {
                 enabled: true,
                 center: true,
@@ -289,6 +305,8 @@
             take_chest: 18,
             put_chest: 29,
             move: 37,
+            ext_put: 30,
+            ext_take: 12,
         };
 
         const ItemType = {
@@ -921,6 +939,8 @@
                         if (typeof args[0] == "string") {
                             const pkt = JSON.parse(args[0]);
 
+                            if (Array.isArray(window.logger) && window.logger.includes(pkt[0])) Aymen.log(pkt);
+                            else if (window.logger == true) Aymen.log(pkt);
                             if (pkt[0] == 14 && settings.spectator.enabled) return;
 
                             if (pkt[0] == packets.craft) {
@@ -929,8 +949,6 @@
                             }
                         } else {
                             const pkt = args[0];
-                            // if (Array.isArray(window.logger) && window.logger.includes(pkt[0])) Aymen.log(pkt);
-                            // else if (window.logger == true) Aymen.log(pkt);
                             if (settings.spectator.enabled && pkt[0] == packets.move) return;
                         }
 
@@ -979,6 +997,28 @@
             //     sendAymen([15, user[vars.cam].x + dx, user[vars.cam].y + dy]);
             //     sendAymen([15, user[vars.cam].x + dx, user[vars.cam].y - dy]);
             // }
+            if (settings.ext_put.enabled && timestamp - settings.ext_put.last > settings.ext_put.cd) {
+                const units = world[vars.units];
+                const exts = [...units[ITEMS.EXTRACTOR_STONE], ...units[ITEMS.EXTRACTOR_GOLD], ...units[ITEMS.EXTRACTOR_DIAMOND], ...units[ITEMS.EXTRACTOR_AMETHYST], ...units[ITEMS.EXTRACTOR_REIDITE]];
+
+                for (const ext of exts) {
+                    if (calcDist(me, ext) > 100) continue;
+
+                    sendAymen([packets.ext_put, 10, ext[vars.pid], ext.id, ext.type, 200]);
+                    settings.ext_put.last = timestamp;
+                }
+            }
+            if (settings.ext_take.enabled && timestamp - settings.ext_take.last > settings.ext_take.cd) {
+                const units = world[vars.units];
+                const exts = [...units[ITEMS.EXTRACTOR_STONE], ...units[ITEMS.EXTRACTOR_GOLD], ...units[ITEMS.EXTRACTOR_DIAMOND], ...units[ITEMS.EXTRACTOR_AMETHYST], ...units[ITEMS.EXTRACTOR_REIDITE]];
+
+                for (const ext of exts) {
+                    if (calcDist(me, ext) > 100) continue;
+
+                    sendAymen([packets.ext_take, ext[vars.pid], ext.id, ext.type]);
+                    settings.ext_take.last = timestamp;
+                }
+            }
             // auto tame
             if (settings.auto_tame.enabled && timestamp - settings.auto_tame.last > settings.auto_tame.cd) {
                 const u = world[vars.units];
@@ -1621,3 +1661,4 @@
     document.querySelector("#home_craft").style.opacity = 0.75;
     document.querySelector("#recipe_craft").style.opacity = 0.75;
 })();
+
