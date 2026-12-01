@@ -413,6 +413,7 @@
             BABY_LAVA: 90,
             BABY_MAMOTH: 94,
             SAND_WORM: 93,
+            GOLDEN_HEN:99,
         };
         const RADUIS = {
             PLOT: 50,
@@ -1023,7 +1024,7 @@
             if (settings.auto_tame.enabled && timestamp - settings.auto_tame.last > settings.auto_tame.cd) {
                 const u = world[vars.units];
 
-                const tamed_ids = [ITEMS.BABY_DRAGON, ITEMS.BABY_LAVA, ITEMS.BABY_MAMOTH];
+                const tamed_ids = [ITEMS.BABY_DRAGON, ITEMS.BABY_LAVA, ITEMS.BABY_MAMOTH, ITEMS.GOLDEN_HEN];
 
                 const mobs = [];
                 for (const id of tamed_ids) mobs.push(...u[id]);
@@ -1368,8 +1369,8 @@
                     // spawn
 
                     const myUnit = msg[9] * msg[7]; // player id * units per player
-                    const unit = world[vars.fast_units][myUnit];
-                    if (unit) unit.gauges = default_gauges;
+                    // const unit = world[vars.fast_units][myUnit];
+                    // if (unit) unit.gauges = default_gauges;
                     const survived_days = msg[2];
                     session = performance.now() - survived_days * 1e3 * 60 * 8;
 
@@ -1661,4 +1662,3 @@
     document.querySelector("#home_craft").style.opacity = 0.75;
     document.querySelector("#recipe_craft").style.opacity = 0.75;
 })();
-
